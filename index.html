@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TACTILE — 不可触摸之物</title>
+<meta name="theme-color" content="#130405">
+<meta name="description" content="An exhibition of things you cannot touch. Six material studies for your fingertips.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" href="assets/silk.webp" as="image">
+<link rel="preload" href="assets/InstrumentSerif.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<main>
+ <div id="stage"><canvas aria-label="Interactive material. Drag to pull."></canvas></div>
+ <div id="shade"></div>
+ <div id="veil"></div>
+ <div id="touch"><i></i><span>Drag to pull</span></div>
+ <header>
+  <button id="brand" aria-label="About Tactile"><img src="assets/mark.svg" alt="">TACTILE</button>
+  <button id="sound" aria-pressed="false"><span id="wave" aria-hidden="true"></span>Sound <span id="state">Off</span></button>
+  <button id="menu" aria-haspopup="dialog">Index <svg viewBox="0 0 26 22"><path d="M1 7H25M1 15H25"/></svg></button>
+ </header>
+ <aside aria-label="Material controls">
+  <button id="lens" data-tip="Magnify" aria-label="Magnify" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5 22 22M7 10H13M10 7V13"/></svg></button>
+  <button id="blend" data-tip="Alchemy" aria-label="Alchemy" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="8.7" cy="12" r="7.2"/><circle cx="15.3" cy="12" r="7.2"/></svg></button>
+  <button id="reset" data-tip="Reset material" aria-label="Reset material"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 9a9 9 0 1 1 .5 7"/></svg></button>
+  <div id="panel" hidden><label for="range"></label><output for="range"></output><input type="range" id="range" min="0" max="100" value="0"></div>
+ </aside>
+ <footer>
+   <div id="caption" aria-live="polite"><div class="count"><span id="number">01</span><i></i>06</div><h1>Silk</h1></div>
+   <nav aria-label="Materials"></nav>
+   <div id="browse">
+    <button id="prev" aria-label="Previous material"><svg viewBox="0 0 28 24"><path d="M26 12H2m10-10L2 12l10 10"/></svg></button>
+    <button id="next" aria-label="Next material"><svg viewBox="0 0 28 24"><path d="M2 12h24M16 2l10 10-10 10"/></svg></button>
+   </div>
+ </footer>
+ <div id="toast" role="status"></div>
+</main>
+<dialog aria-label="Exhibition index">
+ <div class="spread">
+  <div class="intro">
+   <div class="wordmark"><img src="assets/mark.svg" alt="">TACTILE</div>
+   <h2>An exhibition of things<br>you cannot touch.</h2>
+   <div lang="zh">不可触摸之物</div>
+   <p>Pull a fold. Leave a trace. Listen to the surface change beneath your fingers.</p>
+   <p id="guide">Roll the wheel or use the lens to magnify. Overlap the circles to blend materials. Velvet, ice, gold and sand keep your marks on this device until you reset them.</p>
+  </div>
+  <button id="close" aria-label="Close index">Close <svg viewBox="0 0 22 22"><path d="m2 2 18 18M2 20 20 2"/></svg></button>
+  <div id="list"></div>
+ </div>
+</dialog>
+</body>
+</html>
