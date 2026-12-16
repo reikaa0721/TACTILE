@@ -1,0 +1,40 @@
+0 {
+  counts: { Program: 0, VertexArray: 0, Shader: 0, Texture: 0, Buffer: 0 },
+  err: 0,
+  lost: false
+} {
+  usedSize: 1110692,
+  totalSize: 1835008,
+  embedderHeapUsedSize: 389912,
+  backingStorageSize: 38584
+}
+1 {
+  counts: { Program: 0, VertexArray: 0, Shader: 0, Texture: 0, Buffer: 0 },
+  err: 0,
+  lost: false
+} {
+  usedSize: 1148388,
+  totalSize: 1835008,
+  embedderHeapUsedSize: 391896,
+  backingStorageSize: 38584
+}
+2 {
+  counts: { Program: 0, VertexArray: 0, Shader: 0, Texture: 0, Buffer: 0 },
+  err: 0,
+  lost: false
+} {
+  usedSize: 1169648,
+  totalSize: 1572864,
+  embedderHeapUsedSize: 394464,
+  backingStorageSize: 38584
+}
+3 {
+  counts: { Program: 0, VertexArray: 0, Shader: 0, Texture: 0, Buffer: 0 },
+  err: 0,
+  lost: false
+} {
+  usedSize: 1186084,
+  totalSize: 1572864,
+  embedderHeapUsedSize: 396504,
+  backingStorageSize: 38584
+}

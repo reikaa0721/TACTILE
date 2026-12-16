@@ -1,0 +1,24 @@
+[
+  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36',
+  1366,
+  768,
+  'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)'
+]
+{"name":"Silk","n":135,"fps":41.9,"p95":46,"buffer":[396,222],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":1,"Buffer":4},"err":0,"heapMB":2.8}
+{"name":"Mercury","n":100,"fps":30.9,"p95":56,"buffer":[396,222],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":0,"Buffer":0},"err":0,"heapMB":2.7}
+{"name":"Velvet","n":137,"fps":42.6,"p95":49,"buffer":[396,222],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":2,"Buffer":4},"err":0,"heapMB":3.4}
+{"name":"Ice","n":113,"fps":34.6,"p95":55,"buffer":[396,222],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":2,"Buffer":0},"err":0,"heapMB":2.6}
+{"name":"Gold Leaf","n":90,"fps":27.9,"p95":65,"buffer":[396,222],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":2,"Buffer":4},"err":0,"heapMB":2.7}
+{"name":"Sand","n":81,"fps":25.7,"p95":73,"buffer":[396,222],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":1,"Buffer":0},"err":0,"heapMB":3.4}
+[
+  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36',
+  390,
+  844,
+  'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)'
+]
+{"name":"Silk","n":136,"fps":42.2,"p95":45,"buffer":[202,436],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":1,"Buffer":4},"err":0,"heapMB":2.9}
+{"name":"Mercury","n":112,"fps":34.7,"p95":51,"buffer":[202,436],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":0,"Buffer":0},"err":0,"heapMB":2.7}
+{"name":"Velvet","n":143,"fps":44.2,"p95":44,"buffer":[202,436],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":2,"Buffer":4},"err":0,"heapMB":3}
+{"name":"Ice","n":127,"fps":39.6,"p95":48,"buffer":[202,436],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":2,"Buffer":0},"err":0,"heapMB":2.7}
+{"name":"Gold Leaf","n":99,"fps":30.7,"p95":53,"buffer":[202,436],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":2,"Buffer":4},"err":0,"heapMB":2.8}
+{"name":"Sand","n":113,"fps":35,"p95":50,"buffer":[202,436],"counts":{"Program":1,"VertexArray":1,"Shader":0,"Texture":1,"Buffer":0},"err":0,"heapMB":3.1}

@@ -1,0 +1,21 @@
+Two contacts OK 1
+Two contacts OK 2
+Two contacts OK 3
+Two contacts OK 4
+Two contacts OK 5
+Two contacts OK 6
+After reload {
+  'tactile-v1-velvet': 873816,
+  'tactile.ice.2': 346,
+  'tactile-v1-foil': 873816,
+  'tactile.drift.2': 150528
+}
+Mouse and tools OK 1 75%
+Mouse and tools OK 2 75%
+Mouse and tools OK 3 75%
+Mouse and tools OK 4 75%
+Mouse and tools OK 5 75%
+Mouse and tools OK 6 75%
+Rapid cycling and context recovery OK
+Fallback OK
+[]

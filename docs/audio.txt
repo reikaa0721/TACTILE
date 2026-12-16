@@ -1,0 +1,10 @@
+log true running 44100
+log material 0 peak 0.1812 rms 0.0428
+log material 1 peak 0.3963 rms 0.0675
+log material 2 peak 0.1534 rms 0.0401
+log material 3 peak 0.4681 rms 0.0596
+log material 4 peak 0.2253 rms 0.0511
+log material 5 peak 0.2299 rms 0.0556
+log released 0,0
+log toggle false
+log muted 0,0
