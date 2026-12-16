@@ -1,148 +1,194 @@
 // A mass is a little lens of liquid. Neighbouring lenses exchange momentum
 // and pull together until their neck snaps. No fixed mesh connectivity.
 const drops = [
-  [-.111, .429, .223], [.114,.54,.163], [.208,.327,.15], [.409,.22,.113],
-  [-.268,.629,.139], [-.426,.723,.098], [.161,.751,.071], [.318,.617,.078],
-  [-.418,.319,.069], [-.547,.393,.028], [-.464,.421,.013], [.559,.491,.069],
-  [.487,.421,.029], [.53,.636,.014], [.291,.813,.027], [.339,.804,.013],
-  [-.381,.196,.018], [.075,.133,.035], [-.591,.254,.012], [-.118,.797,.032]
+  [-0.111, 0.429, 0.223],
+  [0.114, 0.54, 0.163],
+  [0.208, 0.327, 0.15],
+  [0.409, 0.22, 0.113],
+  [-0.268, 0.629, 0.139],
+  [-0.426, 0.723, 0.098],
+  [0.161, 0.751, 0.071],
+  [0.318, 0.617, 0.078],
+  [-0.418, 0.319, 0.069],
+  [-0.547, 0.393, 0.028],
+  [-0.464, 0.421, 0.013],
+  [0.559, 0.491, 0.069],
+  [0.487, 0.421, 0.029],
+  [0.53, 0.636, 0.014],
+  [0.291, 0.813, 0.027],
+  [0.339, 0.804, 0.013],
+  [-0.381, 0.196, 0.018],
+  [0.075, 0.133, 0.035],
+  [-0.591, 0.254, 0.012],
+  [-0.118, 0.797, 0.032],
 ]
 const count = drops.length
 export function create(gl, program) {
-  let bodies, aspect, magneticX, magneticY, field = 0
+  let bodies,
+    aspect,
+    magneticX,
+    magneticY,
+    field = 0
   const uniform = gl.getUniformLocation(program, 'bead[0]')
   const axes = gl.getUniformLocation(program, 'strain[0]')
   const magnet = gl.getUniformLocation(program, 'magnet')
-  const buffer = new Float32Array(count*4), shape = new Float32Array(count*3)
+  const buffer = new Float32Array(count * 4),
+    shape = new Float32Array(count * 3)
   const grips = new Map()
   function reset() {
     grips.clear()
-    if(!aspect) return
-    const s = Math.min(1,aspect * .99)
-    field=0
-    magneticX = aspect*.5
-    magneticY = .5
-    bodies = drops.map(([dx, y, radius], i)=>({
-      x: aspect*.5 + dx*s*(.86+.07*s),
-      y: .47+(y-.47)*(.48+.52*s), r:radius*s,
-      vx:0, vy:0, a:Math.sin(i*9)*.08, b:Math.cos(i*9)*.1,
-      da:0, db:0
+    if (!aspect) return
+    const s = Math.min(1, aspect * 0.99)
+    field = 0
+    magneticX = aspect * 0.5
+    magneticY = 0.5
+    bodies = drops.map(([dx, y, radius], i) => ({
+      x: aspect * 0.5 + dx * s * (0.86 + 0.07 * s),
+      y: 0.47 + (y - 0.47) * (0.48 + 0.52 * s),
+      r: radius * s,
+      vx: 0,
+      vy: 0,
+      a: Math.sin(i * 9) * 0.08,
+      b: Math.cos(i * 9) * 0.1,
+      da: 0,
+      db: 0,
     }))
   }
   let impact
-  function strike(speed,x,r) {
-    const force=Math.min(1,(speed-.24)*.54*Math.min(1,r*12))
-    if(force>(impact?.force||0)) impact={force,x}
+  function strike(speed, x, r) {
+    const force = Math.min(1, (speed - 0.24) * 0.54 * Math.min(1, r * 12))
+    if (force > (impact?.force || 0)) impact = { force, x }
   }
-  function solve(dt,points,mix) {
-    for (let i=0;i<count;i++) {
+  function solve(dt, points, mix) {
+    for (let i = 0; i < count; i++) {
       const m = bodies[i]
-      for(let j=i+1;j<count;j++){
-        const n=bodies[j]
-        const dx=n.x-m.x, dy=n.y-m.y, size=m.r+n.r
-        if(Math.abs(dx)>size*1.4||Math.abs(dy)>size*1.4) continue
-        const len=Math.hypot(dx,dy)+.00001, q=len/size
-        if(q>1.06)continue
-        const neck=Math.min(1,(1.06-q)*6.5)
-        const speed=((n.vx-m.vx)*dx+(n.vy-m.vy)*dy)/len
-        if(q<1 && len-speed*dt>=size) strike(-speed,.5*(n.x+m.x),Math.min(m.r,n.r))
-        const impulse=(size*(q-.823+.10*mix)*(q<.82?142:72)+speed*8)*dt*neck/len
-        const ax=dx*impulse, ay=dy*impulse
-        m.vx+=ax*n.r/size; m.vy+=ay*n.r/size
-        n.vx-=ax*m.r/size; n.vy-=ay*m.r/size
+      for (let j = i + 1; j < count; j++) {
+        const n = bodies[j]
+        const dx = n.x - m.x,
+          dy = n.y - m.y,
+          size = m.r + n.r
+        if (Math.abs(dx) > size * 1.4 || Math.abs(dy) > size * 1.4) continue
+        const len = Math.hypot(dx, dy) + 0.00001,
+          q = len / size
+        if (q > 1.06) continue
+        const neck = Math.min(1, (1.06 - q) * 6.5)
+        const speed = ((n.vx - m.vx) * dx + (n.vy - m.vy) * dy) / len
+        if (q < 1 && len - speed * dt >= size) strike(-speed, 0.5 * (n.x + m.x), Math.min(m.r, n.r))
+        const impulse =
+          ((size * (q - 0.823 + 0.1 * mix) * (q < 0.82 ? 142 : 72) + speed * 8) * dt * neck) / len
+        const ax = dx * impulse,
+          ay = dy * impulse
+        m.vx += (ax * n.r) / size
+        m.vy += (ay * n.r) / size
+        n.vx -= (ax * m.r) / size
+        n.vy -= (ay * m.r) / size
       }
     }
-    const damping = Math.exp(-(3.7+mix*1.6)*dt)
-    for(const m of bodies) {
-      for(const p of points) {
-        const dx=p.x-m.x, dy=p.y-m.y
-        const d2=dx*dx+dy*dy
-        const strength=Math.exp(-d2/(.034+.066*mix+m.r*m.r))
-        const grab=grips.get(p.id)
-        if(grab?.body===m) {
-          const slip=Math.exp(-5*p.age)
-          m.vx+=dt*((dx-grab.dx*slip)*255-16*m.vx)
-          m.vy+=dt*((dy-grab.dy*slip)*255-16*m.vy)
+    const damping = Math.exp(-(3.7 + mix * 1.6) * dt)
+    for (const m of bodies) {
+      for (const p of points) {
+        const dx = p.x - m.x,
+          dy = p.y - m.y
+        const d2 = dx * dx + dy * dy
+        const strength = Math.exp(-d2 / (0.034 + 0.066 * mix + m.r * m.r))
+        const grab = grips.get(p.id)
+        if (grab?.body === m) {
+          const slip = Math.exp(-5 * p.age)
+          m.vx += dt * ((dx - grab.dx * slip) * 255 - 16 * m.vx)
+          m.vy += dt * ((dy - grab.dy * slip) * 255 - 16 * m.vy)
         } else {
-          const k=strength*(27+115*mix)*(.7+.6*(p.pressure??.5))
-          m.vx+=dt*dx*k
-          m.vy+=dt*dy*k
+          const k = strength * (27 + 115 * mix) * (0.7 + 0.6 * (p.pressure ?? 0.5))
+          m.vx += dt * dx * k
+          m.vy += dt * dy * k
         }
       }
-      m.vx=Math.max(-3,Math.min(3,m.vx*damping))
-      m.vy=Math.max(-3,Math.min(3,m.vy*damping))
-      m.x+=m.vx*dt; m.y+=m.vy*dt
-      const margin=m.r*.94
-      if(m.x<margin||m.x>aspect-margin) {
-        m.x=Math.max(margin,Math.min(aspect-margin,m.x))
-        strike(Math.abs(m.vx),m.x,m.r)
-        m.vx*=-.46
+      m.vx = Math.max(-3, Math.min(3, m.vx * damping))
+      m.vy = Math.max(-3, Math.min(3, m.vy * damping))
+      m.x += m.vx * dt
+      m.y += m.vy * dt
+      const margin = m.r * 0.94
+      if (m.x < margin || m.x > aspect - margin) {
+        m.x = Math.max(margin, Math.min(aspect - margin, m.x))
+        strike(Math.abs(m.vx), m.x, m.r)
+        m.vx *= -0.46
       }
-      if(m.y<margin||m.y>1-margin) {
-        m.y=Math.max(margin,Math.min(1-margin,m.y))
-        strike(Math.abs(m.vy),m.x,m.r)
-        m.vy*=-.46
+      if (m.y < margin || m.y > 1 - margin) {
+        m.y = Math.max(margin, Math.min(1 - margin, m.y))
+        strike(Math.abs(m.vy), m.x, m.r)
+        m.vy *= -0.46
       }
       // Two damped quadrupole modes. Under strain one axis extends while
       // the perpendicular axis contracts.
-      const stretch=.44/(1+m.vx*m.vx+m.vy*m.vy)
-      m.da+=dt*(224*((m.vy*m.vy-m.vx*m.vx)*stretch - m.a)-6.4*m.da)
-      m.db+=dt*(224*(-2*m.vx*m.vy*stretch - m.b)-6.4*m.db)
-      m.a+=m.da*dt; m.b+=m.db*dt
+      const stretch = 0.44 / (1 + m.vx * m.vx + m.vy * m.vy)
+      m.da += dt * (224 * ((m.vy * m.vy - m.vx * m.vx) * stretch - m.a) - 6.4 * m.da)
+      m.db += dt * (224 * (-2 * m.vx * m.vy * stretch - m.b) - 6.4 * m.db)
+      m.a += m.da * dt
+      m.b += m.db * dt
     }
   }
   return {
     reset,
-    dispose(){grips.clear()},
-    update(frame){
-      if(aspect!==frame.aspect) {
-        if(bodies && Math.abs(aspect-frame.aspect)<.13){
-          for(const m of bodies) m.x*=frame.aspect/aspect
-          aspect=frame.aspect
+    dispose() {
+      grips.clear()
+    },
+    update(frame) {
+      if (aspect !== frame.aspect) {
+        if (bodies && Math.abs(aspect - frame.aspect) < 0.13) {
+          for (const m of bodies) m.x *= frame.aspect / aspect
+          aspect = frame.aspect
         } else {
-          aspect=frame.aspect
+          aspect = frame.aspect
           reset()
         }
       }
-      const {dt,points,mix}=frame
-      for(const id of grips.keys())if(!points.some(p=>p.id===id))grips.delete(id)
-      for(const p of points)if(!grips.has(p.id)){
-        let best=Infinity, body
-        for(const m of bodies) {
-          const distance=Math.hypot(p.x-m.x,p.y-m.y)-m.r*.68
-          if(distance<best){body=m;best=distance}
+      const { dt, points, mix } = frame
+      for (const id of grips.keys()) if (!points.some((p) => p.id === id)) grips.delete(id)
+      for (const p of points)
+        if (!grips.has(p.id)) {
+          let best = Infinity,
+            body
+          for (const m of bodies) {
+            const distance = Math.hypot(p.x - m.x, p.y - m.y) - m.r * 0.68
+            if (distance < best) {
+              body = m
+              best = distance
+            }
+          }
+          grips.set(p.id, { body, dx: p.x - body.x, dy: p.y - body.y })
         }
-        grips.set(p.id,{body,dx:p.x-body.x,dy:p.y-body.y})
+      if (points[0]) {
+        magneticX += (points[0].x - magneticX) * (1 - Math.exp(-dt * 12))
+        magneticY += (points[0].y - magneticY) * (1 - Math.exp(-dt * 12))
       }
-      if(points[0]){
-        magneticX+=(points[0].x-magneticX)*(1-Math.exp(-dt*12))
-        magneticY+=(points[0].y-magneticY)*(1-Math.exp(-dt*12))
-      }
-      field+=((points.length?1:0)-field)*(1-Math.exp(-dt*6))
-      impact=null
-      const steps=Math.max(1,Math.ceil(dt*100))
-      for(let i=0;i<steps;i++) solve(dt/steps,points,mix)
-      if(impact) frame.impact=impact
-      bodies.forEach((m,i)=>{
-        const j=4*i
-        buffer[j]=m.x; buffer[j+1]=m.y; buffer[j+2]=m.r; buffer[j+3]=1/(m.r*m.r)
-        const scale=1/Math.max(1,Math.hypot(m.a,m.b)*1.45)
-        shape[3*i]=m.a*scale + .088*Math.cos(i*4.8)
-        shape[3*i+1]=m.b*scale + .12*Math.sin(i*4.8)
+      field += ((points.length ? 1 : 0) - field) * (1 - Math.exp(-dt * 6))
+      impact = null
+      const steps = Math.max(1, Math.ceil(dt * 100))
+      for (let i = 0; i < steps; i++) solve(dt / steps, points, mix)
+      if (impact) frame.impact = impact
+      bodies.forEach((m, i) => {
+        const j = 4 * i
+        buffer[j] = m.x
+        buffer[j + 1] = m.y
+        buffer[j + 2] = m.r
+        buffer[j + 3] = 1 / (m.r * m.r)
+        const scale = 1 / Math.max(1, Math.hypot(m.a, m.b) * 1.45)
+        shape[3 * i] = m.a * scale + 0.088 * Math.cos(i * 4.8)
+        shape[3 * i + 1] = m.b * scale + 0.12 * Math.sin(i * 4.8)
         // A small bead disappears as its centre submerges in a larger one.
-        let visible=1
-        for(const n of bodies)if(n.r>m.r*1.15){
-          const d=Math.hypot(m.x-n.x,m.y-n.y)
-          const ratio=Math.min(1,(n.r/m.r-1.15)*.93)
-          const hidden=Math.min(1,Math.max(0,(n.r+m.r-d)/m.r))
-          visible*=1-ratio*hidden*hidden*(3-2*hidden)
-        }
-        shape[3*i+2]=visible
+        let visible = 1
+        for (const n of bodies)
+          if (n.r > m.r * 1.15) {
+            const d = Math.hypot(m.x - n.x, m.y - n.y)
+            const ratio = Math.min(1, (n.r / m.r - 1.15) * 0.93)
+            const hidden = Math.min(1, Math.max(0, (n.r + m.r - d) / m.r))
+            visible *= 1 - ratio * hidden * hidden * (3 - 2 * hidden)
+          }
+        shape[3 * i + 2] = visible
       })
-      gl.uniform4fv(uniform,buffer)
-      gl.uniform3fv(axes,shape)
-      gl.uniform3f(magnet,magneticX,magneticY,field)
-    }
+      gl.uniform4fv(uniform, buffer)
+      gl.uniform3fv(axes, shape)
+      gl.uniform3f(magnet, magneticX, magneticY, field)
+    },
   }
 }
 

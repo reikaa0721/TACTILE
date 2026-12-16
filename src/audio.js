@@ -1,23 +1,23 @@
 // Contact sonification. Frequencies (body / surface), levels and decay
 // constants are artistic choices, not measured material properties.
 const voices = [
-  [450,  3650, .38, .115, .078], // silk
-  [136,   830, .58, .060, .109], // mercury
-  [220,  1500, .64, .062, .061], // velvet
-  [830,  4420, .12, .056, .048], // ice
-  [660,  4930, .22, .093, .027], // leaf
-  [455,  2570, .32, .130, .078]  // sand
+  [450, 3650, 0.38, 0.115, 0.078], // silk
+  [136, 830, 0.58, 0.06, 0.109], // mercury
+  [220, 1500, 0.64, 0.062, 0.061], // velvet
+  [830, 4420, 0.12, 0.056, 0.048], // ice
+  [660, 4930, 0.22, 0.093, 0.027], // leaf
+  [455, 2570, 0.32, 0.13, 0.078], // sand
 ]
-const unit = x => Math.min(1, Math.max(0,x))
-const random = () => Math.random()*2-1
+const unit = (x) => Math.min(1, Math.max(0, x))
+const random = () => Math.random() * 2 - 1
 
-function noise(ctx, seconds, channels=1, room=false) {
-  const buffer = ctx.createBuffer(channels, Math.ceil(seconds*ctx.sampleRate), ctx.sampleRate)
-  for(let i=0; i<channels; i++){
+function noise(ctx, seconds, channels = 1, room = false) {
+  const buffer = ctx.createBuffer(channels, Math.ceil(seconds * ctx.sampleRate), ctx.sampleRate)
+  for (let i = 0; i < channels; i++) {
     const data = buffer.getChannelData(i)
-    for(let j=0; j<data.length; j++){
-      const t = j/ctx.sampleRate
-      data[j] = random() * (room ? (t < .009 ? 0 : Math.exp(-31*t)) : 1)
+    for (let j = 0; j < data.length; j++) {
+      const t = j / ctx.sampleRate
+      data[j] = random() * (room ? (t < 0.009 ? 0 : Math.exp(-31 * t)) : 1)
     }
   }
   return buffer
@@ -26,44 +26,49 @@ function noise(ctx, seconds, channels=1, room=false) {
 // An impact excites a short-lived cloud of resonators. Each contact has
 // different modes. The liquid's pitch rises as the displaced neck closes.
 function impact(ctx, index, force, mix) {
-  const water = index===1 || (index===3 && mix>.92)
-  const crack = index===3 && !water
-  const foil = index===4
-  const sand = index===5
-  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate*(crack ? .40 : water ? .24 : .115)), ctx.sampleRate)
+  const water = index === 1 || (index === 3 && mix > 0.92)
+  const crack = index === 3 && !water
+  const foil = index === 4
+  const sand = index === 5
+  const buffer = ctx.createBuffer(
+    1,
+    Math.ceil(ctx.sampleRate * (crack ? 0.4 : water ? 0.24 : 0.115)),
+    ctx.sampleRate,
+  )
   const data = buffer.getChannelData(0)
   const rate = ctx.sampleRate
-  const tuning = (1+.19*random())*(1.09-.25*force)
-  function mode(start, frequency, level, decay, glide=0, roughness=0) {
-    let phase=0, envelope=level
-    const step=2*Math.PI*frequency*tuning/rate
-    const loss=Math.exp(-1/(rate*decay))
-    const offset=Math.floor(start*rate)
-    const end=Math.min(data.length,offset+Math.ceil(rate*decay*6))
-    for(let i=offset; i<end; i++){
-      const time=(i-offset)/rate
-      phase+=step*(1+glide*(1-Math.exp(-time*49)))
-      data[i]+=Math.min(1,time*1400)*envelope*(Math.sin(phase)+random()*roughness)
-      envelope*=loss
+  const tuning = (1 + 0.19 * random()) * (1.09 - 0.25 * force)
+  function mode(start, frequency, level, decay, glide = 0, roughness = 0) {
+    let phase = 0,
+      envelope = level
+    const step = (2 * Math.PI * frequency * tuning) / rate
+    const loss = Math.exp(-1 / (rate * decay))
+    const offset = Math.floor(start * rate)
+    const end = Math.min(data.length, offset + Math.ceil(rate * decay * 6))
+    for (let i = offset; i < end; i++) {
+      const time = (i - offset) / rate
+      phase += step * (1 + glide * (1 - Math.exp(-time * 49)))
+      data[i] += Math.min(1, time * 1400) * envelope * (Math.sin(phase) + random() * roughness)
+      envelope *= loss
     }
   }
-  mode(0,water?122:188, .21, .017,-.46,.09)
-  if(water) {
-    mode(.003,310,.17,.032,1.01+force*.45)
-    mode(.011,620,.043,.019,.7)
-  } else if(crack) {
-    mode(0,790,.18,.009,-.46,.85)
-    mode(.003,1520,.042,.074)
-    mode(.002,3360,.024,.054)
-    mode(.012,544,.042,.081,-.36)
+  mode(0, water ? 122 : 188, 0.21, 0.017, -0.46, 0.09)
+  if (water) {
+    mode(0.003, 310, 0.17, 0.032, 1.01 + force * 0.45)
+    mode(0.011, 620, 0.043, 0.019, 0.7)
+  } else if (crack) {
+    mode(0, 790, 0.18, 0.009, -0.46, 0.85)
+    mode(0.003, 1520, 0.042, 0.074)
+    mode(0.002, 3360, 0.024, 0.054)
+    mode(0.012, 544, 0.042, 0.081, -0.36)
   }
-  if(crack || foil || sand) {
-    const count = crack?10:foil?5:15
-    for(let i=0; i<count; i++) {
-      const delay = Math.random()**2 * (crack ? .16 : foil ? .035 : .074)
-      const f = (crack?1840:foil?3200:1880) * (1+.65*random())
-      const gain = (crack ? .104 : foil ? .081 : .05)*(1-.64*i/count)
-      mode(delay,f,gain,.001+Math.random()*(crack ? .009 : .003),-.32,.65)
+  if (crack || foil || sand) {
+    const count = crack ? 10 : foil ? 5 : 15
+    for (let i = 0; i < count; i++) {
+      const delay = Math.random() ** 2 * (crack ? 0.16 : foil ? 0.035 : 0.074)
+      const f = (crack ? 1840 : foil ? 3200 : 1880) * (1 + 0.65 * random())
+      const gain = (crack ? 0.104 : foil ? 0.081 : 0.05) * (1 - (0.64 * i) / count)
+      mode(delay, f, gain, 0.001 + Math.random() * (crack ? 0.009 : 0.003), -0.32, 0.65)
     }
   }
   return buffer
@@ -77,151 +82,173 @@ export class Sound {
 
   init(ctx) {
     this.ctx = ctx
-    this.carrier = noise(ctx,2.53)
+    this.carrier = noise(ctx, 2.53)
     this.bus = ctx.createGain()
     this.master = ctx.createGain()
     this.master.gain.value = 0
-    const room = ctx.createConvolver(), wet = ctx.createGain()
-    room.buffer = noise(ctx,.20,2,true)
-    wet.gain.value = .22
+    const room = ctx.createConvolver(),
+      wet = ctx.createGain()
+    room.buffer = noise(ctx, 0.2, 2, true)
+    wet.gain.value = 0.22
     const limiter = ctx.createDynamicsCompressor()
     limiter.threshold.value = -13
     limiter.knee.value = 5
     limiter.ratio.value = 9
-    limiter.attack.value = .002
-    limiter.release.value = .14
+    limiter.attack.value = 0.002
+    limiter.release.value = 0.14
     this.bus.connect(room).connect(wet).connect(limiter)
     this.bus.connect(limiter).connect(this.master).connect(ctx.destination)
   }
 
   async toggle() {
     const Context = window.AudioContext || window.webkitAudioContext
-    if(!Context) return false
+    if (!Context) return false
     try {
-      if(!this.ctx) this.init(new Context({latencyHint:'interactive'}))
-      const ctx=this.ctx
+      if (!this.ctx) this.init(new Context({ latencyHint: 'interactive' }))
+      const ctx = this.ctx
       clearTimeout(this.muteTimer)
-      this.enabled=!this.enabled
-      if(!this.enabled) {
+      this.enabled = !this.enabled
+      if (!this.enabled) {
         this.stop()
-        this.muteTimer=setTimeout(()=>ctx.suspend().catch(()=>{}),460)
+        this.muteTimer = setTimeout(() => ctx.suspend().catch(() => {}), 460)
       } else await ctx.resume()
     } catch {
-      this.enabled=false
+      this.enabled = false
     }
     return this.enabled
   }
 
   start() {
-    const ctx=this.ctx, source=ctx.createBufferSource()
-    source.buffer=this.carrier
-    source.loop=true
-    const pan=ctx.createStereoPanner()
-    const gain=ctx.createGain()
-    gain.gain.value=0
+    const ctx = this.ctx,
+      source = ctx.createBufferSource()
+    source.buffer = this.carrier
+    source.loop = true
+    const pan = ctx.createStereoPanner()
+    const gain = ctx.createGain()
+    gain.gain.value = 0
     gain.connect(pan).connect(this.bus)
-    function band(q,amount) {
-      const filter=ctx.createBiquadFilter(), level=ctx.createGain()
-      filter.type='bandpass'
-      filter.Q.value=q
-      level.gain.value=amount
+    function band(q, amount) {
+      const filter = ctx.createBiquadFilter(),
+        level = ctx.createGain()
+      filter.type = 'bandpass'
+      filter.Q.value = q
+      level.gain.value = amount
       source.connect(filter).connect(level).connect(gain)
       return filter.frequency
     }
-    const [body,grain,bodyLevel,grainLevel] = voices[this.index]
-    const low=band(1.12,bodyLevel), high=band(1.56,grainLevel)
-    low.value=body
-    high.value=grain
-    source.start(0,Math.random()*2)
-    this.rub={source,pan:pan.pan,low,high,level:gain.gain}
+    const [body, grain, bodyLevel, grainLevel] = voices[this.index]
+    const low = band(1.12, bodyLevel),
+      high = band(1.56, grainLevel)
+    low.value = body
+    high.value = grain
+    source.start(0, Math.random() * 2)
+    this.rub = { source, pan: pan.pan, low, high, level: gain.gain }
   }
 
   lift() {
-    if(!this.rub) return
-    const now=this.ctx.currentTime
-    const decay=voices[this.index][4]
-    this.rub.level.setTargetAtTime(0,now,decay)
-    this.rub.source.stop(now+decay*7)
-    this.rub=null
+    if (!this.rub) return
+    const now = this.ctx.currentTime
+    const decay = voices[this.index][4]
+    this.rub.level.setTargetAtTime(0, now, decay)
+    this.rub.source.stop(now + decay * 7)
+    this.rub = null
   }
 
   stop() {
-    if(!this.ctx) return
-    this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.014)
+    if (!this.ctx) return
+    this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.014)
     this.lift()
     this.contacts.clear()
-    this.distance=0
+    this.distance = 0
   }
 
-  update(frame,index) {
-    const hit=frame.impact
-    if(hit) delete frame.impact
-    if(!this.enabled) return
-    const {dt,points,aspect,zoom,mix}=frame
-    const ctx=this.ctx, now=ctx.currentTime
-    if(this.index!==index) {
+  update(frame, index) {
+    const hit = frame.impact
+    if (hit) delete frame.impact
+    if (!this.enabled) return
+    const { dt, points, aspect, zoom, mix } = frame
+    const ctx = this.ctx,
+      now = ctx.currentTime
+    if (this.index !== index) {
       this.stop()
-      this.index=index
+      this.index = index
     }
-    if(!points.length && !hit && !this.rub) return
-    if(ctx.state!=='running') {
-      if(points.length && !this.resuming) {
-        this.resuming=ctx.resume().catch(()=>{}).finally(()=>{ this.resuming=null })
+    if (!points.length && !hit && !this.rub) return
+    if (ctx.state !== 'running') {
+      if (points.length && !this.resuming) {
+        this.resuming = ctx
+          .resume()
+          .catch(() => {})
+          .finally(() => {
+            this.resuming = null
+          })
       }
       return
     }
-    const panAt=x=>(unit(.5+(x/aspect-.5)*zoom)-.5)*1.5
-    let down=false, travel=0, x=0, pressure=0, direction=0
-    for(const p of points) {
-      if(!this.contacts.has(p.id)) down=true
-      x+=p.x
-      travel+=Math.hypot(p.dx,p.dy)
-      direction+=p.dy+.48*p.dx
-      pressure+=p.pressure||.5
+    const focus = frame.focusX ?? 0.5
+    const panAt = (x) => (unit(focus + (x / aspect - focus) * zoom) - 0.5) * 1.5
+    let down = false,
+      travel = 0,
+      x = 0,
+      pressure = 0,
+      direction = 0
+    for (const p of points) {
+      if (!this.contacts.has(p.id)) down = true
+      x += p.x
+      travel += Math.hypot(p.dx, p.dy)
+      direction += p.dy + 0.48 * p.dx
+      pressure += p.pressure || 0.5
     }
     this.contacts.clear()
-    for(const p of points) this.contacts.add(p.id)
-    const n=Math.max(1,points.length)
-    const pan=panAt(x/n)
-    pressure=unit(pressure/n)
-    const speed=travel*Math.sqrt(zoom)/(n*Math.max(.005,dt))
-    const strain=unit(frame.strain||0)
-    const motion=Math.sqrt(1-Math.exp(-1.45*speed))
-    const force=unit(.14+.4*pressure+.43*motion+.18*strain)
-    if(down || hit) this.master.gain.setTargetAtTime(.84,now,.005)
-    if(points.length) {
-      if(!this.rub) this.start()
-      const {level,source,low,high,pan:position}=this.rub
-      const [body,grain]=voices[index]
+    for (const p of points) this.contacts.add(p.id)
+    const n = Math.max(1, points.length)
+    const pan = panAt(x / n)
+    pressure = unit(pressure / n)
+    const speed = (travel * Math.sqrt(zoom)) / (n * Math.max(0.005, dt))
+    const strain = unit(frame.strain || 0)
+    const motion = Math.sqrt(1 - Math.exp(-1.45 * speed))
+    const force = unit(0.14 + 0.4 * pressure + 0.43 * motion + 0.18 * strain)
+    if (down || hit) this.master.gain.setTargetAtTime(0.84, now, 0.005)
+    if (points.length) {
+      if (!this.rub) this.start()
+      const { level, source, low, high, pan: position } = this.rub
+      const [body, grain] = voices[index]
       // Napping the velvet against the pile brightens the high band.
-      const bias=direction/Math.max(.0001,travel)
-      const pitch=(1-.22*pressure+.092*Math.log2(zoom))*(1+(index===0 ? .36 : -.24)*mix)
-      position.setTargetAtTime(pan,now,.027)
-      low.setTargetAtTime(body*(.77+.78*motion+.31*strain)*pitch,now,.048)
-      high.setTargetAtTime(grain*(.74+.52*motion-(index===2 ? .43 : .12)*bias)*pitch,now,.04)
-      source.playbackRate.setTargetAtTime(.46+.55*motion,now,.034)
-      const friction=motion*(.51+.48*pressure)+.13*strain
+      const bias = direction / Math.max(0.0001, travel)
+      const pitch =
+        (1 - 0.22 * pressure + 0.092 * Math.log2(zoom)) * (1 + (index === 0 ? 0.36 : -0.24) * mix)
+      position.setTargetAtTime(pan, now, 0.027)
+      low.setTargetAtTime(body * (0.77 + 0.78 * motion + 0.31 * strain) * pitch, now, 0.048)
+      high.setTargetAtTime(
+        grain * (0.74 + 0.52 * motion - (index === 2 ? 0.43 : 0.12) * bias) * pitch,
+        now,
+        0.04,
+      )
+      source.playbackRate.setTargetAtTime(0.46 + 0.55 * motion, now, 0.034)
+      const friction = motion * (0.51 + 0.48 * pressure) + 0.13 * strain
       // If a render stalls the carrier must fall silent without new input.
       level.cancelScheduledValues(now)
-      level.setTargetAtTime(unit(friction)*(1+.06*random()),now,.036)
-      level.setTargetAtTime(0,now+.16,.064)
+      level.setTargetAtTime(unit(friction) * (1 + 0.06 * random()), now, 0.036)
+      level.setTargetAtTime(0, now + 0.16, 0.064)
     } else {
       this.lift()
-      this.distance=0
+      this.distance = 0
     }
-    this.distance+=travel/n
-    const particle=(index===4 || index===5) && this.distance>.024
-    const onset=down && (index!==3 || mix>.92)
-    if((hit || particle || onset) && now-this.lastHit>.029) {
-      const amount=unit(hit?.force??force)
-      const source=ctx.createBufferSource(), gain=ctx.createGain(), position=ctx.createStereoPanner()
-      source.buffer=impact(ctx,index,amount,mix)
-      gain.gain.value=(.24+.76*amount)*(particle ? .7 : 1)
-      position.pan.value=hit?panAt(hit.x):pan
+    this.distance += travel / n
+    const particle = (index === 4 || index === 5) && this.distance > 0.024
+    const onset = down && (index !== 3 || mix > 0.92)
+    if ((hit || particle || onset) && now - this.lastHit > 0.029) {
+      const amount = unit(hit?.force ?? force)
+      const source = ctx.createBufferSource(),
+        gain = ctx.createGain(),
+        position = ctx.createStereoPanner()
+      source.buffer = impact(ctx, index, amount, mix)
+      gain.gain.value = (0.24 + 0.76 * amount) * (particle ? 0.7 : 1)
+      position.pan.value = hit ? panAt(hit.x) : pan
       source.connect(gain).connect(position).connect(this.bus)
       source.start()
-      this.lastHit=now
-      this.distance=-Math.random()*.026
+      this.lastHit = now
+      this.distance = -Math.random() * 0.026
     }
   }
 }
