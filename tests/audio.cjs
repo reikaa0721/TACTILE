@@ -29,7 +29,7 @@ const { chromium } = require('playwright'),
           Math.sqrt(vals.reduce((n, v) => n + v * v, 0) / vals.length),
         ]
       }
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 12; i++) {
         let peak = 0,
           rms = 0,
           measurements = 0
@@ -46,7 +46,8 @@ const { chromium } = require('playwright'),
               id: 1,
             },
           ]
-          if ((i === 1 || i === 3) && step % 7 === 0) frame.impact = { force: 1.1, x: frame.points[0].x }
+          if ([1, 3, 6, 8, 9].includes(i) && step % 7 === 0)
+            frame.impact = { force: 1.1, x: frame.points[0].x }
           audio.update(frame, i)
           await new Promise((r) => setTimeout(r, 20))
           const [p, r] = stats()

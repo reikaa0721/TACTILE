@@ -23,7 +23,15 @@ const url = process.env.URL || 'http://localhost:3000/'
         const proto = WebGL2RenderingContext.prototype
         window.log = []
         window.counts = {}
-        for (const key of ['Buffer', 'Program', 'Texture', 'VertexArray', 'Shader'])
+        for (const key of [
+          'Buffer',
+          'Program',
+          'Texture',
+          'VertexArray',
+          'Shader',
+          'Framebuffer',
+          'Renderbuffer',
+        ])
           for (const op of ['create', 'delete']) {
             const fn = op + key,
               orig = proto[fn]
@@ -32,10 +40,11 @@ const url = process.env.URL || 'http://localhost:3000/'
               return orig.apply(this, a)
             }
           }
-        for (const key of ['drawElements', 'drawArrays']) {
+        for (const key of ['uniform2f']) {
           const orig = proto[key]
           proto[key] = function (...a) {
-            log.push([performance.now(), this.canvas.width, this.canvas.height])
+            if (a[1] === this.canvas.width && a[2] === this.canvas.height)
+              log.push([performance.now(), this.canvas.width, this.canvas.height])
             return orig.apply(this, a)
           }
         }
@@ -53,8 +62,10 @@ const url = process.env.URL || 'http://localhost:3000/'
           ]
         }),
       )
-      for (let i = 1; i <= 6; i++) {
-        if (i > 1) await p.locator('#next').click()
+      const first = Number(process.env.FROM || 1)
+      for (let i = first; i <= 12; i++) {
+        if (i === first) await p.locator('nav button:nth-child(' + i + ')').evaluate((b) => b.click())
+        else await p.locator('#next').click()
         await p.waitForSelector('nav button:nth-child(' + i + ')[aria-current=true]')
         await p.waitForTimeout(550)
         await p.mouse.move(width * 0.44, height * 0.5)

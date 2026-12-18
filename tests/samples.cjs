@@ -17,15 +17,17 @@ const { chromium } = require('playwright')
       base.href = '/'
       document.head.append(base)
     })
-    for (let i = 0; i < 6; i++) {
+    for (let i = Number(process.env.FROM || 0); i < Number(process.env.END || 12); i++) {
       const name = await p.evaluate(async (i) => {
         window.sim?.dispose()
-        window.sim = lib.mount(gl, i, i % 2 ? null : await lib.loadImage(i))
+        await lib.prepare(i)
+        window.sim = lib.mount(gl, i, lib.hasTexture(i) ? await lib.loadImage(i) : null)
         window.f = { aspect: 1.6, zoom: 1, mix: 0, dt: 0.016, time: 0, points: [] }
         sim.draw(f)
         return lib.names[i]
       }, i)
-      await p.screenshot({ path: '/tmp/' + name + '.png' })
+      await p.screenshot({ path: '/tmp/frame-' + name + '.png' })
+      if (process.env.STILLS) continue
       await p.evaluate(() => {
         for (let i = 0; i < 30; i++) {
           const t = i / 30
@@ -44,7 +46,7 @@ const { chromium } = require('playwright')
         }
         console.log(gl.getError())
       })
-      await p.screenshot({ path: '/tmp/' + name + '-drag.png' })
+      await p.screenshot({ path: '/tmp/frame-' + name + '-drag.png' })
     }
   } finally {
     await b.close()

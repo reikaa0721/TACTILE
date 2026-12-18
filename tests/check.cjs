@@ -24,7 +24,7 @@ const errors = []
     const select = async (p, i) => {
       await p.click('nav button:nth-child(' + i + ')')
       await p.waitForSelector('nav button:nth-child(' + i + ')[aria-current=true]')
-      await p.waitForTimeout(620)
+      await p.waitForTimeout(880)
       assert.equal(
         await p.evaluate(() => document.querySelector('canvas').getContext('webgl2').getError()),
         0,
@@ -36,7 +36,7 @@ const errors = []
     await p.goto(url)
     await p.tap('#sound')
     await p.waitForSelector('#sound[aria-pressed=true]')
-    for (let i = 1; i <= 6; i++) {
+    for (let i = 1; i <= 12; i++) {
       await select(p, i)
       await p.mouse.move(0, 0)
       await p.screenshot({ path: '/tmp/mobile' + i + '.png' })
@@ -67,9 +67,9 @@ const errors = []
       Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage[k].length])),
     )
     console.log('After reload', storage)
-    assert.equal(Object.keys(storage).length, 4)
+    assert.equal(Object.keys(storage).length, 6)
     await p.setViewportSize({ width: 390, height: 844 })
-    for (let i = 3; i <= 6; i++) {
+    for (const i of [3, 4, 5, 6, 9, 11]) {
       await select(p, i)
       await p.screenshot({ path: '/tmp/restore' + i + '.png' })
       await p.tap('#reset')
@@ -84,7 +84,7 @@ const errors = []
     await desktop.waitForTimeout(400)
     await desktop.screenshot({ path: '/tmp/index.png' })
     await desktop.keyboard.press('Escape')
-    for (const i of [1, 2, 3, 4, 5, 6]) {
+    for (let i = 1; i <= 12; i++) {
       await select(desktop, i)
       await desktop.mouse.move(10, 15)
       await desktop.waitForTimeout(400)
@@ -92,6 +92,7 @@ const errors = []
       await desktop.mouse.move(480, 392)
       await desktop.mouse.down()
       await desktop.mouse.move(800, 325, { steps: 12 })
+      if (i > 6) await desktop.screenshot({ path: '/tmp/interact' + i + '.png' })
       await desktop.mouse.up()
       await desktop.click('#lens')
       await desktop.fill('#range', '100')

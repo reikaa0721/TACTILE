@@ -16,7 +16,7 @@ const { webkit } = require('playwright')
     )
     await p.screenshot({ path: '/tmp/webkit.png' })
     await p.tap('#sound')
-    for (let i = 1; i <= 6; i++) {
+    for (let i = Number(process.env.FROM || 1); i <= 12; i++) {
       await p.tap('nav button:nth-child(' + i + ')')
       await p.waitForSelector('nav button:nth-child(' + i + ')[aria-current=true]')
       await p.waitForTimeout(1250)

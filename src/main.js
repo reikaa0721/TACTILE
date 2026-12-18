@@ -1,4 +1,4 @@
-import { names, mount, loadImage, fallback } from './engine.js'
+import { names, mount, loadImage, fallback, prepare, hasTexture } from './engine.js'
 import { Sound } from './audio.js'
 
 const $ = (s) => document.querySelector(s)
@@ -9,6 +9,12 @@ const gallery = [
   ['Ice', '薄冰', 'Press to fracture', 'Thaw'],
   ['Gold Leaf', '金箔', 'Drag to crease', 'Liquid gold'],
   ['Sand', '细沙', 'Trace a path', 'Wet sand'],
+  ['Jelly', '果冻', 'Press to wobble', 'Crystal gel'],
+  ['Ink', '墨水', 'Drag to diffuse', 'Magnetic ink'],
+  ['Paper', '纸张', 'Flick to tear', 'Wet paper'],
+  ['Soap Film', '肥皂膜', 'Hold to burst', 'Liquid metal'],
+  ['Clay', '黏土', 'Press to sculpt', 'Wet clay'],
+  ['Ferrofluid', '磁流体', 'Drag the field', 'Magnetic wax'],
 ]
 const stage = $('#stage'),
   touch = $('#touch'),
@@ -63,6 +69,13 @@ function toast(message) {
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => ($('#toast').style.opacity = 0), 1550)
 }
+const number = (i) => String(i + 1).padStart(2, '0')
+const strip = $('nav')
+function reveal(i, instant = false) {
+  const item = buttons[i]
+  const left = item.offsetLeft + (item.clientWidth - strip.clientWidth) / 2
+  strip.scrollTo({ left, behavior: instant || reduced ? 'instant' : 'smooth' })
+}
 const buttons = gallery.map(([name, zh], i) => {
   const swatch = document.createElement('button')
   swatch.style.setProperty('--sample', 'url(assets/' + names[i] + '-sm.webp)')
@@ -71,8 +84,7 @@ const buttons = gallery.map(([name, zh], i) => {
   $('nav').append(swatch)
   const line = document.createElement('button')
   line.innerHTML =
-    '0' +
-    (i + 1) +
+    number(i) +
     '<img src="assets/' +
     names[i] +
     '-sm.webp" alt=""><b>' +
@@ -104,10 +116,13 @@ $('#brand').onclick = $('#menu').onclick = () => {
   hint()
   dialog.showModal()
   dialog.scrollTop = 0
+  const selected = $('#list button[aria-current=true]')
+  if (selected && selected.getBoundingClientRect().bottom > dialog.clientHeight)
+    selected.scrollIntoView({ block: 'center' })
 }
 $('#close').onclick = () => dialog.close()
-$('#prev').onclick = () => select((target + 5) % 6)
-$('#next').onclick = () => select((target + 1) % 6)
+$('#prev').onclick = () => select((target + names.length - 1) % names.length)
+$('#next').onclick = () => select((target + 1) % names.length)
 function reset() {
   if (loading) return
   simulation?.reset()
@@ -186,7 +201,7 @@ function hint() {
 }
 function wake() {
   settling = 0
-  remaining = [1.95, 3, 0.65, 1.55, 1.6, 1.6 + mix * 2.6][index]
+  remaining = [1.95, 3, 0.65, 1.55, 1.6, 1.6 + mix * 2.6, 3.5, 3.2, 0.95, 2.8, 1.65, 4][index]
   finalFrame = false
 }
 async function select(next, force = false) {
@@ -210,7 +225,8 @@ async function select(next, force = false) {
   }
   try {
     const [image] = await Promise.all([
-      !gl || next % 2 === 0 ? loadImage(next) : null,
+      !gl || hasTexture(next) ? loadImage(next) : null,
+      gl && prepare(next),
       first ? null : sleep(240),
     ])
     if (id !== serial || lost) return
@@ -228,10 +244,13 @@ async function select(next, force = false) {
     resize = true
     updateTools()
     simulation = gl ? mount(gl, index, image) : fallback(canvas, image)
-    $('#number').textContent = '0' + (index + 1)
+    $('#number').textContent = number(index)
     title.textContent = gallery[index][0]
-    title.classList.toggle('long', index === 1 || index === 4)
+    title.classList.toggle('long', gallery[index][0].length > 6)
     buttons.forEach((b, i) => b.setAttribute('aria-current', index === i))
+    Array.from($('#list').children).forEach((b, i) => b.setAttribute('aria-current', index === i))
+    reveal(index, first)
+    if (location.hash || index > 0) history.replaceState(null, '', '#' + names[index])
     hint()
     remaining = 0
     finalFrame = false
@@ -378,6 +397,7 @@ document.addEventListener('visibilitychange', () => {
 })
 window.addEventListener('pagehide', pause)
 window.onresize = () => {
+  reveal(index, true)
   resize = true
   cancel()
   hint()
@@ -458,5 +478,10 @@ function loop(t) {
   render(t)
   requestAnimationFrame(loop)
 }
-select(0)
+function visit() {
+  const route = names.indexOf(location.hash.slice(1))
+  select(route < 0 ? 0 : route)
+}
+window.addEventListener('hashchange', visit)
+visit()
 requestAnimationFrame(loop)

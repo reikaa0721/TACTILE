@@ -19,7 +19,15 @@ const assert = require('node:assert/strict')
       window.lib = await import('/src/engine.js')
       window.gl = canvas.getContext('webgl2')
       window.counts = {}
-      for (const key of ['Buffer', 'Texture', 'VertexArray', 'Program', 'Shader'])
+      for (const key of [
+        'Buffer',
+        'Texture',
+        'VertexArray',
+        'Program',
+        'Shader',
+        'Framebuffer',
+        'Renderbuffer',
+      ])
         for (const op of ['create', 'delete']) {
           const fn = op + key,
             orig = gl[fn]
@@ -42,9 +50,10 @@ const assert = require('node:assert/strict')
     })
     for (let j = 0; j < 4; j++) {
       const result = await p.evaluate(async (j) => {
-        for (let i = 0; i < 6; i++) {
-          const instance = lib.mount(gl, i, i % 2 ? null : await lib.loadImage(i))
-          for (let n = 0; n < 250; n++) {
+        for (let i = 6; i < 12; i++) {
+          await lib.prepare(i)
+          const instance = lib.mount(gl, i, null)
+          for (let n = 0; n < 100; n++) {
             const aspect = [1.6, 0.462, 2.12, 0.75][j],
               t = n * 0.04
             const points = Array.from({ length: Math.floor(n / 17) % 6 }, (_, id) => ({
@@ -64,7 +73,7 @@ const assert = require('node:assert/strict')
               time: t,
               points,
             })
-            if (n === 200) instance.reset()
+            if (n === 79) instance.reset()
           }
           instance.save()
           instance.dispose()

@@ -7,6 +7,12 @@ const voices = [
   [830, 4420, 0.12, 0.056, 0.048], // ice
   [660, 4930, 0.22, 0.093, 0.027], // leaf
   [455, 2570, 0.32, 0.13, 0.078], // sand
+  [145, 1280, 0.52, 0.053, 0.13], // gelatin
+  [258, 1840, 0.3, 0.072, 0.18], // ink
+  [760, 4800, 0.28, 0.182, 0.04], // paper
+  [460, 5400, 0.18, 0.042, 0.11], // film
+  [169, 1040, 0.58, 0.09, 0.068], // clay
+  [88, 648, 0.75, 0.17, 0.154], // ferrofluid
 ]
 const unit = (x) => Math.min(1, Math.max(0, x))
 const random = () => Math.random() * 2 - 1
@@ -25,14 +31,14 @@ function noise(ctx, seconds, channels = 1, room = false) {
 
 // An impact excites a short-lived cloud of resonators. Each contact has
 // different modes. The liquid's pitch rises as the displaced neck closes.
-function impact(ctx, index, force, mix) {
-  const water = index === 1 || (index === 3 && mix > 0.92)
+function impact(ctx, index, force, mix, event) {
+  const water = index === 1 || index === 7 || (index === 3 && mix > 0.92)
   const crack = index === 3 && !water
   const foil = index === 4
   const sand = index === 5
   const buffer = ctx.createBuffer(
     1,
-    Math.ceil(ctx.sampleRate * (crack ? 0.4 : water ? 0.24 : 0.115)),
+    Math.ceil(ctx.sampleRate * (crack ? 0.4 : water || index >= 6 ? 0.24 : 0.115)),
     ctx.sampleRate,
   )
   const data = buffer.getChannelData(0)
@@ -52,7 +58,25 @@ function impact(ctx, index, force, mix) {
       envelope *= loss
     }
   }
-  mode(0, water ? 122 : 188, 0.21, 0.017, -0.46, 0.09)
+  if (index === 6) {
+    mode(0, 117 + 42 * mix, 0.31, 0.066, -0.44)
+    mode(0.019, 196, 0.12, 0.03, 0.53)
+    mode(0.082, 221, 0.072, 0.051, -0.42)
+  } else if (index === 8) {
+    for (let i = 0; i < (event ? 20 : 5); i++)
+      mode(Math.random() * 0.06, 740 + Math.random() * 3200, 0.048, 0.005, -0.58, 1.36)
+  } else if (index === 9) {
+    if (event) {
+      mode(0, 224, 0.28, 0.021, 4.8, 0.21)
+      mode(0.004, 1280, 0.072, 0.016, -0.56, 0.54)
+    } else mode(0.002, 624, 0.052, 0.034, 0.53)
+  } else if (index === 10) {
+    mode(0, 144, 0.3, 0.026, -0.7, 0.29)
+    if (mix > 0.2) mode(0.019, 340, 0.14 * mix, 0.025, 0.58)
+  } else if (index === 11) {
+    mode(0, 110, 0.22, 0.058, 0.2)
+    mode(0.008, 434, 0.038, 0.082, -0.33)
+  } else mode(0, water ? 122 : 188, 0.21, 0.017, -0.46, 0.09)
   if (water) {
     mode(0.003, 310, 0.17, 0.032, 1.01 + force * 0.45)
     mode(0.011, 620, 0.043, 0.019, 0.7)
@@ -242,7 +266,7 @@ export class Sound {
       const source = ctx.createBufferSource(),
         gain = ctx.createGain(),
         position = ctx.createStereoPanner()
-      source.buffer = impact(ctx, index, amount, mix)
+      source.buffer = impact(ctx, index, amount, mix, Boolean(hit))
       gain.gain.value = (0.24 + 0.76 * amount) * (particle ? 0.7 : 1)
       position.pan.value = hit ? panAt(hit.x) : pan
       source.connect(gain).connect(position).connect(this.bus)

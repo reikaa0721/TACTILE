@@ -3,8 +3,26 @@ import * as mercury from './mercury.js'
 import * as ice from './ice.js'
 import * as sand from './sand.js'
 
-export const names = ['silk', 'mercury', 'velvet', 'ice', 'gold', 'sand']
+export const names = [
+  'silk',
+  'mercury',
+  'velvet',
+  'ice',
+  'gold',
+  'sand',
+  'jelly',
+  'ink',
+  'paper',
+  'film',
+  'clay',
+  'ferro',
+]
 const studies = [0, mercury, 1, ice, 2, sand]
+export const hasTexture = (index) => typeof studies[index] === 'number'
+// Secondary studies are loaded on demand so entering Silk needs no additional downloads.
+export async function prepare(index) {
+  if (studies[index] == null) studies[index] = await import('./' + names[index] + '.js')
+}
 const plane = `#version 300 es
 void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`
 const header = `#version 300 es
@@ -41,7 +59,7 @@ export function mount(gl, index, img) {
     gl.deleteShader(shader)
     return shader
   }
-  const vert = compile(gl.VERTEX_SHADER, mesh ? vertex : plane)
+  const vert = compile(gl.VERTEX_SHADER, mesh ? vertex : mod.vertex || plane)
   const frag = compile(gl.FRAGMENT_SHADER, header + (mesh ? surface(mod) : mod.shader))
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
@@ -71,7 +89,7 @@ export function mount(gl, index, img) {
       gl.uniform2f(res, w, h)
       gl.uniform2f(focus, frame.focusX ?? 0.5, frame.focusY ?? 0.5)
       simulation.update(frame)
-      if (mesh) {
+      if (simulation.draw) {
         gl.enable(gl.DEPTH_TEST)
         gl.clear(gl.DEPTH_BUFFER_BIT)
         simulation.draw()
