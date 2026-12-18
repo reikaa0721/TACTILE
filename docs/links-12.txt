@@ -1,0 +1,7 @@
+jelly [ 'Jelly', '07', true, 0 ]
+ink [ 'Ink', '08', true, 0 ]
+paper [ 'Paper', '09', true, 0 ]
+film [ 'Soap Film', '10', true, 0 ]
+clay [ 'Clay', '11', true, 0 ]
+ferro [ 'Ferrofluid', '12', true, 0 ]
+Wraparound and narrow menu OK []
