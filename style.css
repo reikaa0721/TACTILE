@@ -898,3 +898,7 @@ main:is([data-material='mercury'], [data-material='sand'], [data-material='gold'
     pointer-events: none;
   }
 }
+main[data-material='clay']:has(#touch.active) aside button {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

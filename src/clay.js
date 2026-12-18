@@ -300,18 +300,21 @@ vec3 material(vec2 p){
  vec2 grad=.5*vec2(elevation(st+vec2(d.x,0.))-elevation(st-vec2(d.x,0.)),
                     elevation(st+vec2(0.,d.y))-elevation(st-vec2(0.,d.y)));
  vec3 key=normalize(vec3(-.58,-.94,.51));
+ // Small motion buffers cannot resolve individual flecks. Retain geometric
+ // shadows and fingerprints, restoring the full roughness at rest.
+ bool coarse=uRes.x*uRes.y<220000.;
  float horizon=0.;
- for(int i=0;i<6;i++){
-  float dist=2.*exp2(float(i)*.96);
+ for(int i=0;i<(coarse?3:6);i++){
+  float dist=2.*exp2(float(i)*(coarse?1.92:.96));
   horizon=max(horizon,(elevation(st+d*key.xy*dist)-info.x)/dist);
  }
  float direct=1.-smoothstep(.24,.65,horizon);
  vec2 q=t-vec2(.097,.475);
  q=vec2(q.x+.14*q.y,1.26*q.y+.05*t.x);
  float radius=length(q);
- vec4 fine=texture(dust,t*4.83),grit=texture(dust,t*1.25);
+ vec4 grit=texture(dust,t*1.25),fine=coarse?vec4(.5):texture(dust,t*4.83);
  vec4 broad=texture(dust,t*.069);
- float vein=texture(dust,vec2(radius*3.21+.00016*broad.r,broad.b*.031)).x;
+ float vein=coarse?.5:texture(dust,vec2(radius*3.21+.00016*broad.r,broad.b*.031)).x;
  grad+=(fine.rg-.5)*.23+(grit.rg-.5)*.091+normalize(q+.0001)*(vein-.5)*.128;
  vec2 pad=info.yz;
  pad.y+=.31-.22*pad.x+.12*pad.x*pad.x;

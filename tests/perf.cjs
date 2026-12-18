@@ -63,7 +63,7 @@ const url = process.env.URL || 'http://localhost:3000/'
         }),
       )
       const first = Number(process.env.FROM || 1)
-      for (let i = first; i <= 12; i++) {
+      for (let i = first; i <= Number(process.env.END || 12); i++) {
         if (i === first) await p.locator('nav button:nth-child(' + i + ')').evaluate((b) => b.click())
         else await p.locator('#next').click()
         await p.waitForSelector('nav button:nth-child(' + i + ')[aria-current=true]')
